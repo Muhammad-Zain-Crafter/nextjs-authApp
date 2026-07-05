@@ -18,15 +18,16 @@ export default function Signup() {
   });
 
   const onSignup = async (e: React.FormEvent) => {
-     e.preventDefault();
+    e.preventDefault();
     try {
       setLoading(true);
       const response = await axios.post("/api/users/signup", user);
       console.log("signup success", response.data);
-      router.replace("/login")
+      router.replace("/login");
     } catch (error: any) {
-      console.log("signup failed", error.message);
-      toast.error(error.message);
+      console.log(error.response?.data);
+      toast.error(error.response?.data?.error || "Something went wrong");
+      
     } finally {
       setLoading(false);
     }
@@ -69,7 +70,8 @@ export default function Signup() {
           placeholder="password"
         />
         <br></br>
-        <button type="submit"
+        <button
+          type="submit"
           className="cursor-pointer border border-gray-700 px-2 py-1"
         >
           {loading ? "Signing up..." : "Signup"}
