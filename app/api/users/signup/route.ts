@@ -2,11 +2,11 @@ import {connectDB} from "@/dbConfig/db"
 import {User} from "@/models/userModel"
 import { NextRequest, NextResponse } from "next/server"
 import bcryptjs from "bcryptjs"
+import { sendEmail } from "@/helper/mailer"
 
 connectDB();
 export async function POST(request: NextRequest) {
     try {
-        
         const reqBody = await request.json()
         const {username, email, password} = reqBody;
 
@@ -32,7 +32,9 @@ export async function POST(request: NextRequest) {
             email,
             password: hashedPassword
         })
-        await newUser.save();
+        const savedUser = await newUser.save();
+
+        await sendEmail({ email, emailType: "VERIFY", userid: savedUser._id });
 
         return NextResponse.json(
             {
